@@ -1,6 +1,6 @@
 # How to create a great local Python development environment with Docker
 
-Work in progress
+A step-by-step guide, using a small FastAPI + Redis app in this repo ([`src/main.py`](src/main.py)), from a single `Dockerfile` to Compose with live reload and a debugger attached inside the container.
 
 1. Why Docker?
 2. Dockerize an app
@@ -11,7 +11,8 @@ Work in progress
 7. Debug Python code inside a container
 
 ## 1. Why Docker?
-Python versions, more than just a virtual env, ...
+
+A virtual env isolates packages, but not the Python version, system libraries or services like Redis. A container pins all of them, so every machine runs the same environment, and trying another Python version is one line in the `Dockerfile`.
 ## 2. Dockerize an app
 
 ```Dockerfile
@@ -23,7 +24,7 @@ COPY ./src ./src
 CMD ["uvicorn", "src.main:app", "--host", "0.0.0.0", "--port", "80", "--reload"]
 ```
 
-Use `Dockerfile` and the code in scr directory
+Use the [`Dockerfile`](Dockerfile) and the code in the `src` directory.
 
 (Use slim or alpine for smaller versions)
 
@@ -42,6 +43,8 @@ docker run -d --name fastapi-container -p 80:80 fastapi-image
  docker run -d --name fastapi-container -p 80:80 -v $(pwd):/code fastapi-image
  ```
 ## 4. Use IDE in Docker
+
+With the source mounted as a volume (step 3) you can keep editing on the host. To get completion and linting against the container's interpreter, open the folder in VS Code and use **Dev Containers: Attach to Running Container…** (Dev Containers extension), then pick `fastapi-container` (or `python-server` with Compose).
 ## 5. Docker Compose
 
 ```yml
@@ -57,11 +60,11 @@ services:
       - .:/code
 ```
 
-Use `docker-compose.yml`
+Use [`docker-compose.yml`](docker-compose.yml)
 
 ```console
-docker-compose up
-docker-compose down
+docker compose up
+docker compose down
 ```
 
 ## 6. Add more services (Redis)
@@ -100,9 +103,9 @@ services:
       - 5678:5678
 ```
 
-Attach to running container
+Attach to the running container: start the stack with `docker compose up`, then run the **Python Debugger: Remote Attach** configuration from [`.vscode/launch.json`](.vscode/launch.json), which connects to `localhost:5678`. Breakpoints in `src/` now stop inside the container.
 
- ## Try a Python version easily with Docker
+## Try a Python version easily with Docker
 
 ```console
  docker pull python:3.11-slim
@@ -110,7 +113,7 @@ Attach to running container
  docker exec -it python_dev /bin/sh
 ```
 
-## Further Resources:
+## Further resources
 
 - https://towardsdatascience.com/debugging-for-dockerized-ml-applications-in-python-2f7dec30573d
 - https://github.com/Wyntuition/try-python-flask-redis-docker-compose
@@ -124,7 +127,7 @@ Attach to running container
 docker rm container_name
 docker image rm image_name
 docker system prune
-docker images prune
+docker image prune
 ```
 
 Check folder size:
